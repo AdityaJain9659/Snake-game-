@@ -1,0 +1,66 @@
+================================================================================
+                    SFML SETUP INSTRUCTIONS FOR SNAKE GAME
+================================================================================
+
+STEP 1: Download SFML
+---------------------
+1. Go to: https://www.sfml-dev.org/download.php
+2. Look for "SFML 2.5.1" section
+3. Download "GCC 7.3.0 MinGW (SEH) - 64-bit" (or 32-bit if you're on 32-bit)
+   NOTE: This will work with your GCC 6.3.0 (backward compatible)
+   
+   OR download from: https://github.com/SFML/SFML/releases/tag/2.5.1
+   Look for: SFML-2.5.1-windows-gcc-*-mingw-*-bit.zip
+
+STEP 2: Extract SFML
+----------------------
+Extract the ZIP file to one of these locations:
+  Option A: C:\SFML-2.5.1
+  Option B: [Project Folder]\SFML-2.5.1
+  
+Make sure the folder structure looks like:
+  SFML-2.5.1\
+    ├── include\
+    │   └── SFML\
+    ├── lib\
+    └── bin\
+
+STEP 3: Build the Game
+-----------------------
+Run ONE of these commands:
+
+If SFML is at C:\SFML-2.5.1:
+  .\build.bat C:\SFML-2.5.1
+
+If SFML is in project folder:
+  .\build.bat .\SFML-2.5.1
+
+STEP 4: Copy DLLs (if build.bat didn't do it)
+-----------------------------------------------
+Copy all DLL files from SFML\bin\ to the folder containing SnakeGame.exe:
+  copy "C:\SFML-2.5.1\bin\*.dll" .
+
+STEP 5: Run the Game
+--------------------
+  .\SnakeGame.exe
+
+================================================================================
+                           TROUBLESHOOTING
+================================================================================
+
+Problem: "SFML/Graphics.hpp: No such file or directory"
+Solution: Make sure you specified the correct SFML path in build.bat
+
+Problem: "undefined reference to..." errors
+Solution: Make sure the -L flag points to the lib folder correctly
+
+Problem: "DLL not found" when running
+Solution: Copy the DLLs from SFML\bin\ to the same folder as SnakeGame.exe
+
+================================================================================
+
+Need help? Check:
+- README.md for detailed instructions
+- QUICK_SETUP.md for quick reference
+- INSTALL_SFML.md for alternative methods
+

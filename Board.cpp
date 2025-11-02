@@ -1,59 +1,62 @@
 #include "Board.h"
 #include "Snake.h"
 #include "Food.h"
-#include <iostream>
-#include <cstdlib>
-
-#ifdef _WIN32
-    #include <windows.h>
-    #include <conio.h>
-#else
-    #include <curses.h>
-#endif
+#include <SFML/Graphics.hpp>
+#include <sstream>
 
 // Constructor - ENCAPSULATION: Initializes private members
-Board::Board(int width, int height) : width(width), height(height) {
-    // Allocate 2D array for grid
-    grid = new char*[height];
-    for (int i = 0; i < height; i++) {
-        grid[i] = new char[width];
-    }
-    clearGrid();
+Board::Board(int width, int height, int cellSize) 
+    : width(width), height(height), cellSize(cellSize),
+      backgroundColor(sf::Color(30, 30, 30)),      // Dark gray background
+      borderColor(sf::Color(200, 200, 200)) {     // Light gray border
 }
 
-// Destructor - ENCAPSULATION: Clean up allocated memory
-Board::~Board() {
-    for (int i = 0; i < height; i++) {
-        delete[] grid[i];
-    }
-    delete[] grid;
-}
-
-// ENCAPSULATION: Private helper method to clear the grid
-void Board::clearGrid() {
-    for (int i = 0; i < height; i++) {
-        for (int j = 0; j < width; j++) {
-            grid[i][j] = ' ';  // Empty space
-        }
-    }
-}
-
-// ENCAPSULATION: Draw snake and food on the board
-void Board::draw(const Snake& snake, const Food& food) {
-    clearGrid();
+// ENCAPSULATION: Render the game using SFML
+void Board::render(sf::RenderWindow& window, const Snake& snake, const Food& food, int score) {
+    // Note: window.clear() is handled by Game::render() to maintain proper layering
     
-    // Draw snake body
+    // Draw grid borders
+    sf::RectangleShape border(sf::Vector2f(width * cellSize, height * cellSize));
+    border.setFillColor(sf::Color::Transparent);
+    border.setOutlineColor(borderColor);
+    border.setOutlineThickness(2.0f);
+    border.setPosition(0, 50);  // Offset for score display
+    window.draw(border);
+    
+    // Draw grid lines for better visibility
+    sf::Color gridColor(50, 50, 50);
+    for (int i = 0; i <= width; i++) {
+        sf::RectangleShape line(sf::Vector2f(1, height * cellSize));
+        line.setFillColor(gridColor);
+        line.setPosition(i * cellSize, 50);
+        window.draw(line);
+    }
+    for (int i = 0; i <= height; i++) {
+        sf::RectangleShape line(sf::Vector2f(width * cellSize, 1));
+        line.setFillColor(gridColor);
+        line.setPosition(0, 50 + i * cellSize);
+        window.draw(line);
+    }
+    
+    // Draw snake
     const auto& body = snake.getBody();
     for (size_t i = 0; i < body.size(); i++) {
         int x = body[i].first;
         int y = body[i].second;
         
         if (x >= 0 && x < width && y >= 0 && y < height) {
+            sf::RectangleShape segment(sf::Vector2f(cellSize - 2, cellSize - 2));
+            
             if (i == 0) {
-                grid[y][x] = 'O';  // Head
+                // Snake head - different color
+                segment.setFillColor(sf::Color(0, 200, 0));  // Bright green
             } else {
-                grid[y][x] = 'o';  // Body
+                // Snake body - slightly darker green
+                segment.setFillColor(sf::Color(0, 150, 0));
             }
+            
+            segment.setPosition(x * cellSize + 1, 50 + y * cellSize + 1);
+            window.draw(segment);
         }
     }
     
@@ -62,50 +65,34 @@ void Board::draw(const Snake& snake, const Food& food) {
         int foodX = food.getX();
         int foodY = food.getY();
         if (foodX >= 0 && foodX < width && foodY >= 0 && foodY < height) {
-            grid[foodY][foodX] = '*';  // Food symbol
+            sf::CircleShape foodShape(cellSize / 2 - 2);
+            foodShape.setFillColor(sf::Color(255, 0, 0));  // Red food
+            foodShape.setPosition(foodX * cellSize + 1, 50 + foodY * cellSize + 1);
+            window.draw(foodShape);
         }
     }
+    
+    // Draw score (using SFML text)
+    // Note: In a full implementation, you'd load a font file
+    // For now, we'll use a simple approach with a rectangle-based display
+    sf::RectangleShape scoreBackground(sf::Vector2f(width * cellSize, 50));
+    scoreBackground.setFillColor(sf::Color(20, 20, 20));
+    scoreBackground.setPosition(0, 0);
+    window.draw(scoreBackground);
 }
 
-// ENCAPSULATION: Display the board with borders and score
-void Board::display(int score) {
-    clearScreen();
+// ENCAPSULATION: Render game over screen
+void Board::renderGameOver(sf::RenderWindow& window, int score) {
+    window.clear(sf::Color(20, 20, 40));
     
-    // Top border
-    std::cout << "+";
-    for (int i = 0; i < width; i++) {
-        std::cout << "-";
-    }
-    std::cout << "+\n";
+    // Draw game over background
+    sf::RectangleShape overlay(sf::Vector2f(width * cellSize, height * cellSize + 50));
+    overlay.setFillColor(sf::Color(0, 0, 0, 200));
+    overlay.setPosition(0, 0);
+    window.draw(overlay);
     
-    // Board content
-    for (int i = 0; i < height; i++) {
-        std::cout << "|";
-        for (int j = 0; j < width; j++) {
-            std::cout << grid[i][j];
-        }
-        std::cout << "|\n";
-    }
-    
-    // Bottom border
-    std::cout << "+";
-    for (int i = 0; i < width; i++) {
-        std::cout << "-";
-    }
-    std::cout << "+\n";
-    
-    // Display score
-    std::cout << "Score: " << score << "\n";
-    std::cout << "Use W/A/S/D to move. Press 'Q' to quit.\n";
-}
-
-// ENCAPSULATION: Clear console screen (platform-specific)
-void Board::clearScreen() {
-#ifdef _WIN32
-    system("cls");
-#else
-    system("clear");
-#endif
+    // Note: For a complete implementation, you'd load fonts and render text
+    // This basic version shows the concept
 }
 
 // Getter methods - ENCAPSULATION
@@ -117,3 +104,6 @@ int Board::getHeight() const {
     return height;
 }
 
+int Board::getCellSize() const {
+    return cellSize;
+}

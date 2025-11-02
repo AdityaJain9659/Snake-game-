@@ -1,6 +1,7 @@
 #ifndef BOARD_H
 #define BOARD_H
 
+#include <SFML/Graphics.hpp>
 #include <string>
 
 // Forward declarations (demonstrates proper header design)
@@ -8,29 +9,27 @@ class Snake;
 class Food;
 
 // Board class demonstrates ENCAPSULATION
-// Handles all rendering/display logic
+// Handles all rendering/display logic using SFML
 class Board {
 private:
     // ENCAPSULATION: Private members for board dimensions
     int width;
     int height;
-    char** grid;  // 2D array representing the game board
-    
-    // ENCAPSULATION: Private helper method for rendering
-    void clearGrid();
+    int cellSize;           // Size of each cell in pixels
+    sf::Color backgroundColor;  // Background color
+    sf::Color borderColor;      // Border color
     
 public:
     // Constructor and destructor
-    Board(int width = 20, int height = 20);
-    ~Board();
+    Board(int width = 20, int height = 20, int cellSize = 30);
+    ~Board() = default;
     
     // ENCAPSULATION: Public methods for board operations
-    void draw(const Snake& snake, const Food& food);  // Draw snake and food on board
-    void display(int score);                          // Display board with score
-    void clearScreen();                               // Clear console screen
+    void render(sf::RenderWindow& window, const Snake& snake, const Food& food, int score);  // Render game
+    void renderGameOver(sf::RenderWindow& window, int score);  // Render game over screen
     int getWidth() const;                             // Getter method
     int getHeight() const;                            // Getter method
+    int getCellSize() const;                          // Getter method
 };
 
 #endif // BOARD_H
-
